@@ -18,10 +18,54 @@ currencies, amounts, and dates layered on top.
 - **User Guide:** [Online User Guide](https://docintel.ysiddo-ai-projects.app/guide)
 - **Self-Hosting Guide:** [`SELF_HOSTING.md`](SELF_HOSTING.md)
 
+## Architecture
+
+```
+                ┌─────────────┐
+PDF / image ───►│   api.py    │─── render each page, or extract full-document text
+                │  FastAPI    │
+                └──────┬──────┘
+             route ┌───┼────┐
+                   ▼   ▼    ▼
+              Route A  Route B  Route C
+              Cloud    Ollama   Surya OCR or Tesseract
+              Vision   Vision   (SURYA_ENABLED) + LLM cleanup
+                   └───┴────┘
+                        ▼
+        structured JSON { fields..., _confidence, _pages }
+```
+
+PPTX, DOCX, and XLSX files bypass this pipeline entirely: they are detected by their ZIP
+signature and internal structure, then parsed directly via `python-pptx`, `python-docx`, and
+`openpyxl` — real text extracted from the underlying XML, with no rendering or vision model
+involved.
+
+## Routes, cost and accuracy
+
+- **Route A** (benchmarked on Claude Sonnet 4.6): $0.0048–$0.0122 per document; 95.0% zero-shot on
+  SROIE (57/60 fields on 20 receipts).
+- **Route B** (self-hosted Ollama Qwen 2.5-VL 7B): $0.0007–$0.0021 per document; 97.8% on 106
+  documents, 100% of French/FCFA fields (325/325).
+
+The two accuracies come from different test sets, so they are not a head-to-head comparison. See
+[BENCHMARK.md](BENCHMARK.md).
+
+## Quick Start
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env  # fill in API keys
+uvicorn api:app --port 8001
+```
+
+Then open http://localhost:8001/.
+
 ## What It Does
 
 - **Three extraction routes**, selectable per request or by default:
-  - **Route A** — Claude Sonnet 4.6 Vision (hosted, metered).
+  - **Route A** — a hosted, metered vision LLM set by `LLM_VISION_ROUTE_A` (the code default is
+    Gemini 3.5 Flash; the published figures were measured with Claude Sonnet 4.6).
   - **Route B** — a self-hosted Ollama vision model (Qwen 2.5-VL 7B, validated; the route is
     model-agnostic via `OLLAMA_MODEL`), run on the same host or on separate hardware you
     control. No third-party inference API in this path; no per-call cost.
@@ -61,17 +105,6 @@ currencies, amounts, and dates layered on top.
   phone-camera capture flow feeding extraction directly (Route B when it is provisioned,
   Route C otherwise), with no app install.
 
-## Quick Start
-
-```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env  # fill in API keys
-uvicorn api:app --port 8001
-```
-
-Then open http://localhost:8001/.
-
 ## Endpoints
 
 | Method | Path | Purpose |
@@ -96,28 +129,6 @@ Then open http://localhost:8001/.
 | GET | /camera/qr/{token} | QR code image for a pairing token |
 | POST | /camera/upload | Upload a phone-captured photo for Route B extraction |
 | GET | /camera/status/{token} | Poll for a phone upload's result |
-
-## Architecture
-
-```
-                ┌─────────────┐
-PDF / image ───►│   api.py    │─── render each page, or extract full-document text
-                │  FastAPI    │
-                └──────┬──────┘
-             route ┌───┼────┐
-                   ▼   ▼    ▼
-              Route A  Route B  Route C
-              Claude   Ollama   Surya OCR or Tesseract
-              Vision   Vision   (SURYA_ENABLED) + LLM cleanup
-                   └───┴────┘
-                        ▼
-        structured JSON { fields..., _confidence, _pages }
-```
-
-PPTX, DOCX, and XLSX files bypass this pipeline entirely: they are detected by their ZIP
-signature and internal structure, then parsed directly via `python-pptx`, `python-docx`, and
-`openpyxl` — real text extracted from the underlying XML, with no rendering or vision model
-involved.
 
 ## Validation
 
