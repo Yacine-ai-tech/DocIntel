@@ -7,6 +7,59 @@
 [![Benchmarks](https://img.shields.io/badge/Benchmarks-95.0%25_SROIE-green?style=flat)](https://docintel.ysiddo-ai-projects.app/benchmarks)
 [![Guide](https://img.shields.io/badge/Docs-User_Guide-blue?style=flat)](https://docintel.ysiddo-ai-projects.app/guide)
 
+Zero-shot document extraction over three interchangeable routes: cloud vision, self-hosted vision and OCR plus LLM cleanup. Currencies (45+, including FCFA to XOF) and dates are normalised by deterministic code.
+
+## Architecture
+
+```
+                ┌─────────────┐
+PDF / image ───►│   api.py    │─── render each page, or extract full-document text
+                │  FastAPI    │
+                └──────┬──────┘
+             route ┌───┼────┐
+                   ▼   ▼    ▼
+              Route A  Route B  Route C
+              Cloud    Ollama   Surya OCR or Tesseract
+              Vision   Vision   (SURYA_ENABLED) + LLM cleanup
+                   └───┴────┘
+                        ▼
+        structured JSON { fields..., _confidence, _pages }
+```
+
+PPTX, DOCX, and XLSX files bypass this pipeline entirely: they are detected by their ZIP
+signature and internal structure, then parsed directly via `python-pptx`, `python-docx`, and
+`openpyxl` — real text extracted from the underlying XML, with no rendering or vision model
+involved.
+
+## Verified results
+
+| Measure | Result |
+|---|---|
+| Route A, Claude Sonnet 4.6: SROIE | 95.0% zero-shot (57/60 fields, 20 receipts) |
+| Route A: CORD / multilingual invoices | 92.5% / 100% |
+| Route A cost per document | $0.0048–$0.0122 |
+| Route B, self-hosted Qwen 2.5-VL 7B (106 docs) | 97.8%; 89.9% global; 100% FR/FCFA (325/325) |
+| Route B tracked cost per document | $0.0007–$0.0021 |
+| Route C, Surya (GPU) + LLM cleanup | 96.3% FR/FCFA; 97.4% global |
+| Throughput, 550–650 documents | 100% success, ~1.1 docs/s |
+
+Method and data: [BENCHMARK.md](BENCHMARK.md) · [RESEARCH.md](RESEARCH.md)
+
+## Quickstart
+
+```bash
+git clone https://github.com/Yacine-ai-tech/DocIntel.git && cd DocIntel
+pip install -r requirements.txt && cp .env.example .env    # add provider keys
+uvicorn api:app --port 8001
+```
+
+> **Honest limitations and trade-offs**
+> - Route A and Route B accuracies come from different test sets.
+> - The SROIE sample is small (20 receipts).
+> - Route C is weaker on handwriting.
+
+## About and links
+
 **Vision-first document intelligence.** DocIntel extracts structured, schema-typed data from
 invoices, receipts, contracts, forms, and financial reports — PDFs, images, and native Office
 files — via three interchangeable extraction routes, with deterministic normalization of
@@ -18,10 +71,21 @@ currencies, amounts, and dates layered on top.
 - **User Guide:** [Online User Guide](https://docintel.ysiddo-ai-projects.app/guide)
 - **Self-Hosting Guide:** [`SELF_HOSTING.md`](SELF_HOSTING.md)
 
+## Setup details
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env  # fill in API keys
+uvicorn api:app --port 8001
+```
+
+Then open http://localhost:8001/.
+
 ## What It Does
 
 - **Three extraction routes**, selectable per request or by default:
-  - **Route A** — Claude Sonnet 4.6 Vision (hosted, metered).
+  - **Route A** — Claude Sonnet 4.6 / Gemini 3.8 Flash Vision (hosted, metered).
   - **Route B** — a self-hosted Ollama vision model (Qwen 2.5-VL 7B, validated; the route is
     model-agnostic via `OLLAMA_MODEL`), run on the same host or on separate hardware you
     control. No third-party inference API in this path; no per-call cost.
@@ -61,17 +125,6 @@ currencies, amounts, and dates layered on top.
   phone-camera capture flow feeding extraction directly (Route B when it is provisioned,
   Route C otherwise), with no app install.
 
-## Quick Start
-
-```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env  # fill in API keys
-uvicorn api:app --port 8001
-```
-
-Then open http://localhost:8001/.
-
 ## Endpoints
 
 | Method | Path | Purpose |
@@ -96,28 +149,6 @@ Then open http://localhost:8001/.
 | GET | /camera/qr/{token} | QR code image for a pairing token |
 | POST | /camera/upload | Upload a phone-captured photo for Route B extraction |
 | GET | /camera/status/{token} | Poll for a phone upload's result |
-
-## Architecture
-
-```
-                ┌─────────────┐
-PDF / image ───►│   api.py    │─── render each page, or extract full-document text
-                │  FastAPI    │
-                └──────┬──────┘
-             route ┌───┼────┐
-                   ▼   ▼    ▼
-              Route A  Route B  Route C
-              Claude   Ollama   Surya OCR or Tesseract
-              Vision   Vision   (SURYA_ENABLED) + LLM cleanup
-                   └───┴────┘
-                        ▼
-        structured JSON { fields..., _confidence, _pages }
-```
-
-PPTX, DOCX, and XLSX files bypass this pipeline entirely: they are detected by their ZIP
-signature and internal structure, then parsed directly via `python-pptx`, `python-docx`, and
-`openpyxl` — real text extracted from the underlying XML, with no rendering or vision model
-involved.
 
 ## Validation
 

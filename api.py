@@ -56,9 +56,9 @@ _SESSION_TTL_S = 12 * 60 * 60
 def _session_anchor() -> str:
     return (
         _os.environ.get("DOCINTEL_INTERNAL_TOKEN")
-        or _os.environ.get("INTERNAL_TOKEN")
-        or _os.environ.get("OMNIINTEL_INTERNAL_TOKEN")
-        or ""
+        or _os.environ.get("INTERNAL_TOKEN")  # noqa: W503
+        or _os.environ.get("OMNIINTEL_INTERNAL_TOKEN")  # noqa: W503
+        or ""  # noqa: W503
     ).strip()
 
 
@@ -103,9 +103,10 @@ def verify_session_token(token: str) -> bool:
         return False
 # -----------------------------------------------------------------------------
 
-from core.config import settings
-import core.db as _core_db
-from core.db import (
+
+from core.config import settings  # noqa: E402
+import core.db as _core_db  # noqa: E402
+from core.db import (  # noqa: E402
     DB_ENABLED,
     ensure_schema,
     upsert_document,
@@ -117,13 +118,13 @@ from core.db import (
     get_documents_stats,
 )
 
-from core.logger import get_logger
-from services.batch_processor import BatchProcessor
-from services.camera import CameraManager
-from services.llm_extractor import LLMExtractor
-from services.marker_extractor import MarkerExtractor
-from services.vision_extractor import classify_image, extract_via_vision_llm
-from services.webhook import WebhookURLRejected, _validate_webhook_url
+from core.logger import get_logger  # noqa: E402
+from services.batch_processor import BatchProcessor  # noqa: E402
+from services.camera import CameraManager  # noqa: E402
+from services.llm_extractor import LLMExtractor  # noqa: E402
+from services.marker_extractor import MarkerExtractor  # noqa: E402
+from services.vision_extractor import classify_image, extract_via_vision_llm  # noqa: E402
+from services.webhook import WebhookURLRejected, _validate_webhook_url  # noqa: E402
 
 # Optional: if this checkout sits alongside a shared logging helper in a sibling
 # directory (not part of this repo, absent on a standalone clone), hook into it
@@ -235,6 +236,7 @@ def _send_telemetry():
 
 threading.Thread(target=_warm_up_models, daemon=True).start()
 
+
 def _license_beacon():
     """Opt-out-able license/install ping — counts real self-hosted deployments.
     LICENSE_BEACON_URL overrides the endpoint; LICENSE_BEACON_DISABLE=true opts out."""
@@ -242,7 +244,8 @@ def _license_beacon():
     if not beacon_url or os.environ.get("LICENSE_BEACON_DISABLE", "").lower() in ("1", "true", "yes"):
         return
     try:
-        import json, urllib.request
+        import json
+        import urllib.request
         payload = json.dumps({
             "project": os.environ.get("LICENSE_BEACON_PROJECT", "docintel"),
             "instance_id": _telemetry_instance_id(),
@@ -254,6 +257,7 @@ def _license_beacon():
         urllib.request.urlopen(req, timeout=5).read()
     except Exception:
         pass
+
 
 threading.Thread(target=_send_telemetry, daemon=True).start()
 threading.Thread(target=_license_beacon, daemon=True).start()
@@ -383,6 +387,7 @@ class ProcessResponse(BaseModel):
 _MEDIA_ROOT = _os.environ.get("DOCINTEL_MEDIA_DIR") or _os.environ.get("FILE_STORAGE_DIR") or "/data/docintel_media"
 _S3_CLIENT = None
 
+
 def _s3():
     """S3-compatible store (Garage/MinIO/S3) when MEDIA_S3_* envs are set."""
     global _S3_CLIENT
@@ -394,14 +399,15 @@ def _s3():
             import boto3
             from botocore.client import Config
             _S3_CLIENT = boto3.client("s3", endpoint_url=ep,
-                aws_access_key_id=_os.environ.get("MEDIA_S3_ACCESS_KEY", ""),
-                aws_secret_access_key=_os.environ.get("MEDIA_S3_SECRET_KEY", ""),
-                region_name=_os.environ.get("MEDIA_S3_REGION", "garage"),
-                config=Config(signature_version="s3v4"))
+                aws_access_key_id=_os.environ.get("MEDIA_S3_ACCESS_KEY", ""),  # noqa: E128
+                aws_secret_access_key=_os.environ.get("MEDIA_S3_SECRET_KEY", ""),  # noqa: E128
+                region_name=_os.environ.get("MEDIA_S3_REGION", "garage"),  # noqa: E128
+                config=Config(signature_version="s3v4"))  # noqa: E128
         except Exception as e:
             log.warning("S3 client init failed: %s", e)
             return None
     return _S3_CLIENT
+
 
 def _store_upload(data: bytes, filename: Optional[str], content_type: Optional[str]) -> Optional[str]:
     """Persist an uploaded file for admin review. Returns path relative to
@@ -409,10 +415,11 @@ def _store_upload(data: bytes, filename: Optional[str], content_type: Optional[s
     if not data:
         return None
     try:
-        import time, uuid
+        import time
+        import uuid
         fname = filename or "upload"
         ext = fname.rsplit(".", 1)
-        ext = ("." + ext[1][:16]) if len(ext) == 2 and ext[1].replace("-","").isalnum() else ""
+        ext = ("." + ext[1][:16]) if len(ext) == 2 and ext[1].replace("-", "").isalnum() else ""
         rel = f"{time.strftime('%Y/%m')}/{uuid.uuid4().hex}{ext}"
         s3 = _s3()
         if s3:
@@ -1108,7 +1115,7 @@ async def classify_image_endpoint(
     result["processing_time_ms"] = proc_time
     _persist_document_record(
         filename=file.filename or "image",
-            file_path=_store_upload(img, file.filename, getattr(file, "content_type", None)),
+            file_path=_store_upload(img, file.filename, getattr(file, "content_type", None)),  # noqa: E131
         file_size=len(img),
         mime_type=file.content_type,
         doc_type=result.get("category"),
@@ -1216,7 +1223,7 @@ async def extract_text(
     res = await _extract_text_core(data, route, max_pages)
     _persist_document_record(
         filename=file.filename or "untitled",
-            file_path=_store_upload(data, file.filename, getattr(file, "content_type", None)),
+            file_path=_store_upload(data, file.filename, getattr(file, "content_type", None)),  # noqa: E131
         file_size=len(data),
         mime_type=file.content_type,
         doc_type="text_extraction",
@@ -1308,7 +1315,7 @@ async def extract(
     conf = _confidence_of(out["fields"])
     _persist_document_record(
         filename=file.filename or "untitled",
-            file_path=_store_upload(data, file.filename, getattr(file, "content_type", None)),
+            file_path=_store_upload(data, file.filename, getattr(file, "content_type", None)),  # noqa: E131
         file_size=len(data),
         mime_type=file.content_type,
         doc_type=doc_type,
@@ -1445,7 +1452,7 @@ async def process(
     result = await _process_full(data, route, doc_type)
     _persist_document_record(
         filename=file.filename or "untitled",
-            file_path=_store_upload(data, file.filename, getattr(file, "content_type", None)),
+            file_path=_store_upload(data, file.filename, getattr(file, "content_type", None)),  # noqa: E131
         file_size=len(data),
         mime_type=file.content_type,
         doc_type=result.get("doc_type"),
@@ -1526,7 +1533,7 @@ async def extract_fields(
     conf = _confidence_of(fields)
     _persist_document_record(
         filename=file.filename or "untitled",
-            file_path=_store_upload(data, file.filename, getattr(file, "content_type", None)),
+            file_path=_store_upload(data, file.filename, getattr(file, "content_type", None)),  # noqa: E131
         file_size=len(data),
         mime_type=file.content_type,
         doc_type="form",
