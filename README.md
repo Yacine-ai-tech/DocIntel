@@ -58,6 +58,16 @@ uvicorn api:app --port 8001
 > - The SROIE sample is small (20 receipts).
 > - Route C is weaker on handwriting.
 
+### Install from PyPI
+
+```bash
+pip install omnismart-docintel
+docintel-server serve   # API on http://127.0.0.1:8001
+```
+
+The package contains the API server only, without the web interface. Provider keys are read from
+the environment. Install `omnismart-docintel[ocr]` for the Surya OCR engine.
+
 ## About and links
 
 **Vision-first document intelligence.** DocIntel extracts structured, schema-typed data from
