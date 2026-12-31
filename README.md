@@ -7,16 +7,7 @@
 [![Benchmarks](https://img.shields.io/badge/Benchmarks-95.0%25_SROIE-green?style=flat)](https://docintel.ysiddo-ai-projects.app/benchmarks)
 [![Guide](https://img.shields.io/badge/Docs-User_Guide-blue?style=flat)](https://docintel.ysiddo-ai-projects.app/guide)
 
-**Vision-first document intelligence.** DocIntel extracts structured, schema-typed data from
-invoices, receipts, contracts, forms, and financial reports — PDFs, images, and native Office
-files — via three interchangeable extraction routes, with deterministic normalization of
-currencies, amounts, and dates layered on top.
-
-**Live application:** [docintel.ysiddo-ai-projects.app](https://docintel.ysiddo-ai-projects.app). Upload or drag and drop a PDF, image, PPTX, DOCX or XLSX file.
-- **Research Background:** [`RESEARCH.md`](RESEARCH.md) / [Online Research Documentation](https://docintel.ysiddo-ai-projects.app/research)
-- **Empirical Benchmarks:** [`BENCHMARK.md`](BENCHMARK.md) / [Online Benchmark Dashboard](https://docintel.ysiddo-ai-projects.app/benchmarks)
-- **User Guide:** [Online User Guide](https://docintel.ysiddo-ai-projects.app/guide)
-- **Self-Hosting Guide:** [`SELF_HOSTING.md`](SELF_HOSTING.md)
+Zero-shot document extraction over three interchangeable routes: cloud vision, self-hosted vision and OCR plus LLM cleanup. Currencies (45+, including FCFA to XOF) and dates are normalised by deterministic code.
 
 ## Architecture
 
@@ -40,17 +31,47 @@ signature and internal structure, then parsed directly via `python-pptx`, `pytho
 `openpyxl` — real text extracted from the underlying XML, with no rendering or vision model
 involved.
 
-## Routes, cost and accuracy
+## Verified results
 
-- **Route A** (Claude Sonnet 4.6 / Gemini 3.8 Flash; figures measured on Claude Sonnet 4.6): $0.0048–$0.0122 per document; 95.0% zero-shot on
-  SROIE (57/60 fields on 20 receipts).
-- **Route B** (self-hosted Ollama Qwen 2.5-VL 7B): $0.0007–$0.0021 per document; 97.8% on 106
-  documents, 100% of French/FCFA fields (325/325).
+| Measure | Result |
+|---|---|
+| Route A, Claude Sonnet 4.6: SROIE | 95.0% zero-shot (57/60 fields, 20 receipts) |
+| Route A: CORD / multilingual invoices | 92.5% / 100% |
+| Route A cost per document | $0.0048–$0.0122 |
+| Route B, self-hosted Qwen 2.5-VL 7B (106 docs) | 97.8%; 89.9% global; 100% FR/FCFA (325/325) |
+| Route B tracked cost per document | $0.0007–$0.0021 |
+| Route C, Surya (GPU) + LLM cleanup | 96.3% FR/FCFA; 97.4% global |
+| Throughput, 550–650 documents | 100% success, ~1.1 docs/s |
 
-The two accuracies come from different test sets, so they are not a head-to-head comparison. See
-[BENCHMARK.md](BENCHMARK.md).
+Method and data: [BENCHMARK.md](BENCHMARK.md) · [RESEARCH.md](RESEARCH.md)
 
-## Quick Start
+## Quickstart
+
+```bash
+git clone https://github.com/Yacine-ai-tech/DocIntel.git && cd DocIntel
+pip install -r requirements.txt && cp .env.example .env    # add provider keys
+uvicorn api:app --port 8001
+```
+
+> **Honest limitations and trade-offs**
+> - Route A and Route B accuracies come from different test sets.
+> - The SROIE sample is small (20 receipts).
+> - Route C is weaker on handwriting.
+
+## About and links
+
+**Vision-first document intelligence.** DocIntel extracts structured, schema-typed data from
+invoices, receipts, contracts, forms, and financial reports — PDFs, images, and native Office
+files — via three interchangeable extraction routes, with deterministic normalization of
+currencies, amounts, and dates layered on top.
+
+**Live application:** [docintel.ysiddo-ai-projects.app](https://docintel.ysiddo-ai-projects.app). Upload or drag and drop a PDF, image, PPTX, DOCX or XLSX file.
+- **Research Background:** [`RESEARCH.md`](RESEARCH.md) / [Online Research Documentation](https://docintel.ysiddo-ai-projects.app/research)
+- **Empirical Benchmarks:** [`BENCHMARK.md`](BENCHMARK.md) / [Online Benchmark Dashboard](https://docintel.ysiddo-ai-projects.app/benchmarks)
+- **User Guide:** [Online User Guide](https://docintel.ysiddo-ai-projects.app/guide)
+- **Self-Hosting Guide:** [`SELF_HOSTING.md`](SELF_HOSTING.md)
+
+## Setup details
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
