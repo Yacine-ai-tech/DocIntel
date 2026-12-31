@@ -42,7 +42,7 @@ involved.
 
 ## Routes, cost and accuracy
 
-- **Route A** (benchmarked on Claude Sonnet 4.6): $0.0048–$0.0122 per document; 95.0% zero-shot on
+- **Route A** (Claude Sonnet 4.6 / Gemini 3.8 Flash; figures measured on Claude Sonnet 4.6): $0.0048–$0.0122 per document; 95.0% zero-shot on
   SROIE (57/60 fields on 20 receipts).
 - **Route B** (self-hosted Ollama Qwen 2.5-VL 7B): $0.0007–$0.0021 per document; 97.8% on 106
   documents, 100% of French/FCFA fields (325/325).
@@ -64,8 +64,7 @@ Then open http://localhost:8001/.
 ## What It Does
 
 - **Three extraction routes**, selectable per request or by default:
-  - **Route A** — a hosted, metered vision LLM set by `LLM_VISION_ROUTE_A` (the code default is
-    Gemini 3.5 Flash; the published figures were measured with Claude Sonnet 4.6).
+  - **Route A** — Claude Sonnet 4.6 / Gemini 3.8 Flash Vision (hosted, metered).
   - **Route B** — a self-hosted Ollama vision model (Qwen 2.5-VL 7B, validated; the route is
     model-agnostic via `OLLAMA_MODEL`), run on the same host or on separate hardware you
     control. No third-party inference API in this path; no per-call cost.
