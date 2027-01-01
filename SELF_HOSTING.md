@@ -20,7 +20,7 @@
    (not `localhost` unless the phone and server are the exact same machine). Most mobile browsers
    only allow camera capture on a secure context — **HTTPS**, or `localhost` for same-device
    testing. Plain `http://192.168.x.x:8001` on a LAN will generally NOT be allowed to open the
-   camera; put a reverse proxy with TLS (Caddy, nginx + certbot, a Cloudflare Tunnel, etc.) in
+   camera; put a reverse proxy with TLS (Caddy, nginx + certbot, a tunnel, etc.) in
    front of it, or accept that mobile scan won't work over bare HTTP on your network.
 
 ## Route B (Ollama vision) is optional

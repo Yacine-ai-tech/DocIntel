@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 import threading
 from contextlib import contextmanager
-from typing import Any, Dict, Iterator, Optional
+from typing import Any, Dict, Iterator, Optional, List
 
 from core.config import settings
 from core.logger import get_logger
@@ -29,14 +29,6 @@ _pool_lock = threading.Lock()
 _schema_ready = False
 
 
-def _get_pooler_url(url: str) -> str:
-    """Enforce Neon PgBouncer -pooler endpoint to eliminate TCP/TLS handshake latency."""
-    if not url or "-pooler" in url or "neon.tech" not in url:
-        return url
-    import re
-    return re.sub(r'(@ep-[a-z0-9-]+)(\.[a-z0-9-.]*neon\.tech)', r'\1-pooler\2', url)
-
-
 def _get_pool():
     global _pool
     if _pool is not None:
@@ -44,7 +36,7 @@ def _get_pool():
     with _pool_lock:
         if _pool is None:
             from psycopg_pool import ConnectionPool
-            pool_url = _get_pooler_url(settings.POSTGRES_URL)
+            pool_url = settings.POSTGRES_URL
             _pool = ConnectionPool(
                 pool_url,
                 min_size=0,
@@ -56,7 +48,7 @@ def _get_pool():
                 check=ConnectionPool.check_connection,
                 open=True,
             )
-            log.info("✅ DocIntel Neon connection pool initialized (min=2, max=10, pooler enabled)")
+            log.info("✅ DocIntel Postgres connection pool initialized (min=2, max=10, pooler enabled)")
     return _pool
 
 
@@ -479,7 +471,7 @@ def clear_all_documents(owner_session_id: Optional[str] = None) -> int:
 
 
 def get_documents_stats(owner_session_id: Optional[str] = None, is_admin: bool = False, include_seed: bool = False) -> Dict[str, Any]:
-    """Compute aggregate statistical metrics across stored documents in Neon DB."""
+    """Compute aggregate statistical metrics across stored documents."""
     if is_admin:
         where_sql = ""
         params: List[Any] = []

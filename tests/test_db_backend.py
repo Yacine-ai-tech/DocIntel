@@ -59,7 +59,7 @@ def db_module(monkeypatch):
     try:
         db_module.ensure_schema()
     except Exception as e:
-        pytest.skip(f"Neon Postgres unreachable from test environment: {e}")
+        pytest.skip(f"Postgres unreachable from test environment: {e}")
     try:
         yield db_module
     finally:
