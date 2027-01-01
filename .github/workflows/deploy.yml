@@ -1,10 +1,10 @@
-name: Production Health and Image Publish
+name: Image Publish
 
 # Runs after "DocIntel CI & Deploy" (ci.yml) finishes on this same push, not on push
 # directly: GitHub Actions does not serialize independent workflow files, so a commit
 # that failed pytest/lint in ci.yml could otherwise still have its Docker image built
 # and pushed as :latest. workflow_run + the conclusion check below ensure this only
-# runs, and only deploys/publishes, once ci.yml's test/frontend-test/e2e-smoke jobs
+# runs, and only publishes, once ci.yml's test/frontend-test/e2e-smoke jobs
 # have succeeded on this commit.
 on:
   workflow_run:
@@ -14,29 +14,6 @@ on:
   workflow_dispatch: {}
 
 jobs:
-  verify:
-    runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
-    steps:
-      - name: Verify Live Service Health
-        run: |
-          headers=$(mktemp)
-          body=$(mktemp)
-          trap 'rm -f "$headers" "$body"' EXIT
-          code=$(curl -sS -D "$headers" -o "$body" -w "%{http_code}" \
-            "https://docintel.ysiddo-ai-projects.app/health") || { echo "Health request failed"; exit 1; }
-          if [ "$code" = "200" ]; then
-            echo "Production service responded HTTP $code"
-            cat "$body"
-          elif [ "$code" = "403" ] && {
-            grep -qi '^cf-ray:' "$headers" || grep -qi '^server: *cloudflare' "$headers"
-          }; then
-            echo "::warning::The CDN rejected the CI runner request; confirm production health from another network."
-          else
-            echo "Health check failed with HTTP $code"
-            exit 1
-          fi
-
   # Publishes the DockerHub image the README/COMMERCIAL positioning promises. Entirely
   # optional — skips cleanly (no failure) if DOCKERHUB_USERNAME/DOCKERHUB_TOKEN repo
   # secrets aren't set, so this doesn't break CI for forks or clones without a DockerHub

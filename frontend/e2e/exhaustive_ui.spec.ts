@@ -5,7 +5,7 @@ const BASE_URL = process.env.TEST_BASE_URL || '';
 test.describe('Exhaustive UI Component & Page Flow Suite', () => {
 
   test.beforeEach(async ({ page }) => {
-    // When run against a Cloudflare Pages preview of this frontend, rewrite its API
+    // When run against a preview build of this frontend, rewrite its API
     // calls to the deployed backend under test instead of the preview origin.
     await page.route('**/*', async route => {
       const req = route.request();

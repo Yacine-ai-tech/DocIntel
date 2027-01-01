@@ -1676,7 +1676,7 @@ async def list_documents_endpoint(
     x_admin_token: Optional[str] = Header(default=None, alias="X-Admin-Token"),
     x_docintel_token: Optional[str] = Header(default=None, alias="X-DocIntel-Internal-Token"),
 ) -> Dict[str, Any]:
-    """List persistent document extraction records from Neon DB with search, pagination, and session isolation."""
+    """List persistent document extraction records from the database with search, pagination, and session isolation."""
     admin_secret = os.getenv("ADMIN_TOKEN")
     is_admin = bool(x_admin_token and admin_secret and x_admin_token == admin_secret)
     effective_session = session_id or x_demo_session_id
@@ -1714,7 +1714,7 @@ async def documents_stats_endpoint(
     x_admin_token: Optional[str] = Header(default=None, alias="X-Admin-Token"),
     x_docintel_token: Optional[str] = Header(default=None, alias="X-DocIntel-Internal-Token"),
 ) -> Dict[str, Any]:
-    """Retrieve aggregate analytics, classification breakdown, and latency metrics across documents in Neon DB."""
+    """Retrieve aggregate analytics, classification breakdown, and latency metrics across stored documents."""
     admin_secret = os.getenv("ADMIN_TOKEN")
     is_admin = bool(x_admin_token and admin_secret and x_admin_token == admin_secret)
     effective_session = session_id or x_demo_session_id

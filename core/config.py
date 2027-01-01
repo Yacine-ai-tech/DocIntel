@@ -128,7 +128,7 @@ class Settings:
     ]
 
     # ─── Database (optional) ──────────────────────────────────────────────────
-    # Postgres connection string (e.g. a Neon serverless Postgres instance). When
+    # Postgres connection string (e.g. a managed Postgres instance). When
     # set, batch-job and camera-pairing-session state persists here instead of
     # local JSON files under LOGS_DIR — durable across restarts/redeploys and
     # shared correctly if this app ever runs as more than one instance/worker,

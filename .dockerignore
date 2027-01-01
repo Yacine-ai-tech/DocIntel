@@ -2,7 +2,7 @@
 # with real secrets (ANTHROPIC_API_KEY, GROQ_API_KEY, SURYA_REMOTE_TOKEN, ...)
 # sitting in this directory during `docker build .` used to get baked straight
 # into the image's layers with no exclusion at all. This file closes that gap.
-# frontend/dist/ is intentionally NOT excluded here — Render's build has no
+# frontend/dist/ is intentionally NOT excluded here — the image build has no
 # separate Node stage, so the pre-built SPA bundle has to ship in this context.
 
 # Secrets — the whole point of this file
