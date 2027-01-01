@@ -15,7 +15,7 @@ import tempfile
 
 NAME = "omnismart-docintel"
 PACKAGE = "docintel_server"
-VERSION = "0.1.1"
+VERSION = "0.1.2"
 SUMMARY = "DocIntel API server: document extraction with cloud, self-hosted and OCR routes."
 INCLUDE = ["api.py", "core", "services"]
 SKIP = ("pytest", "surya-ocr")
