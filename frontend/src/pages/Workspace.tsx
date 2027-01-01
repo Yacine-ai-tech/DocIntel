@@ -81,6 +81,13 @@ export default function Workspace() {
     setEdited({});
   }, [phase]);
 
+  const useSample = useCallback(async () => {
+    const response = await fetch(`${import.meta.env.BASE_URL}sample-invoice.png`);
+    if (!response.ok) return;
+    pickFile(new File([await response.blob()], "sample-invoice.png", { type: "image/png" }));
+  }, [pickFile]);
+
+
   const run = useCallback(async () => {
     if (!file) return;
     const myRunId = ++runIdRef.current;
@@ -181,6 +188,11 @@ export default function Workspace() {
           user had no way to reach the app's primary/landing workflow at all, since Tab
           skipped straight past it and the actual file input was removed from the tab
           order by className="hidden". */}
+      {!file && (
+        <button type="button" onClick={useSample} className="mb-3 text-[13px] text-body underline underline-offset-4">
+          No document at hand? Use a sample invoice (invented data)
+        </button>
+      )}
       <div
         // Only a "button" while empty — once a file is picked this becomes a plain
         // content container holding its own nested interactive children ("Choose
