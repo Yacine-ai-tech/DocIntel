@@ -756,7 +756,7 @@ async def camera_qr_image(token: str):
 @app.get("/camera/mobile")
 async def camera_mobile_redirect(token: Optional[str] = None):
     """Redirect to the mobile camera scanner UI if accessed via the API endpoint."""
-    frontend_url = (os.getenv("FRONTEND_URL") or "https://docintel.ysiddo-ai-projects.app").rstrip("/")
+    frontend_url = (os.getenv("FRONTEND_URL") or "http://localhost:8001").rstrip("/")
     url = f"{frontend_url}/camera/mobile"
     if token:
         url += f"?token={token}"

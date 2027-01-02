@@ -201,7 +201,7 @@ async def _vision_call_route_a(
         messages=messages, max_tokens=2048, temperature=0.1,
         timeout=settings.LLM_CALL_TIMEOUT, num_retries=settings.LLM_CALL_RETRIES,
     )
-    primary_model = model or getattr(settings, "LLM_VISION_ROUTE_A", "anthropic/claude-sonnet-4-6")
+    primary_model = model or settings.LLM_VISION_ROUTE_A
     candidate_models: List[str] = [primary_model]
 
     fallback_model = os.getenv("LLM_VISION_ROUTE_A_FALLBACK", "").strip()
@@ -379,7 +379,7 @@ async def extract_via_vision_llm(
     if not _LITELLM:
         return {"error": "litellm_not_installed — Route A requires litellm"}
 
-    model = model or os.getenv("LLM_VISION_ROUTE_A", "anthropic/claude-sonnet-4-6")
+    model = model or settings.LLM_VISION_ROUTE_A
     per_call = VISION_PAGES_PER_CALL
 
     # Small document → single call
@@ -425,7 +425,7 @@ async def classify_image(
     """
     if not _LITELLM:
         return {"error": "litellm_not_installed"}
-    model = model or os.getenv("LLM_VISION_ROUTE_A", "anthropic/claude-sonnet-4-6")
+    model = model or settings.LLM_VISION_ROUTE_A
 
     # categories is client-supplied (this endpoint is called externally, e.g. by
     # another service's vision-classification webhook). Interpolating it into the
