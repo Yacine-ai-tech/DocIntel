@@ -8,7 +8,7 @@ import { JSONViewer } from "../kit/JSONViewer";
 import { api, BatchResults, BatchStatus, logActivity } from "../lib/api";
 
 const ROUTES = [
-  { value: "vision_premium", label: "Claude Vision" },
+  { value: "vision_premium", label: "Cloud Vision" },
   { value: "vision_local", label: "Local Vision" },
   { value: "ocr_fallback", label: "OCR + LLM" },
 ];

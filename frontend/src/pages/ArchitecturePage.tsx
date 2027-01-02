@@ -68,7 +68,7 @@ const DATA: Arch = {
     },
     {
       "id": "routeA",
-      "label": "Route A · Claude Vision",
+      "label": "Route A · Cloud Vision",
       "layer": "Routes",
       "icon": "Sparkles",
       "summary": "Frontier vision model for complex, handwritten or mixed-language layouts.",
