@@ -1,5 +1,7 @@
 # DocIntel
 
+**[Live demo](https://docintel.ysiddo-ai-projects.app)** · **[Project page](https://yacineseybousiddo.me/projects/docintel)** · **[Author](https://yacineseybousiddo.me/about)**
+
 [![CI](https://github.com/Yacine-ai-tech/DocIntel/actions/workflows/ci.yml/badge.svg)](https://github.com/Yacine-ai-tech/DocIntel/actions/workflows/ci.yml)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 [![Live App](https://img.shields.io/badge/Live_App-docintel-0070f3?style=flat)](https://docintel.ysiddo-ai-projects.app?utm_source=github&utm_medium=referral)
