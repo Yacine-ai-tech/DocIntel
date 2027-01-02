@@ -13,7 +13,7 @@ import { api, downloadBlob, fieldsToCSV, logActivity, ProcessResponse, readPrefs
 import { SplitPane } from "../kit/SplitPane";
 
 const ROUTES = [
-  { value: "vision_premium", label: "Claude Vision", hint: "Best accuracy · cloud · multilingual" },
+  { value: "vision_premium", label: "Cloud Vision", hint: "Best accuracy · cloud · multilingual" },
   { value: "vision_local", label: "Local Vision", hint: "Private · zero API cost · GPU host" },
   { value: "ocr_fallback", label: "OCR + LLM", hint: "Fast · lightweight · clean documents" },
 ];
@@ -348,7 +348,7 @@ export default function Workspace() {
                 {showJSON ? (
                   <JSONViewer data={result} maxHeight={520} />
                 ) : fields.length === 0 ? (
-                  <EmptyState title="No fields extracted" hint={note ?? "Try the Claude Vision route for difficult documents."} />
+                  <EmptyState title="No fields extracted" hint={note ?? "Try the Cloud Vision route for difficult documents."} />
                 ) : (
                   <div className="max-h-[520px] space-y-2 overflow-y-auto pr-1">
                     {fields.map(([k, v]) => (

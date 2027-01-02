@@ -20,7 +20,7 @@ export default function Settings() {
             <Label>Default route</Label>
             <Segmented value={prefs.route} onChange={(v) => set({ route: v })}
               options={[
-                { value: "vision_premium", label: "Claude Vision" },
+                { value: "vision_premium", label: "Cloud Vision" },
                 { value: "vision_local", label: "Local Vision" },
                 { value: "ocr_fallback", label: "OCR + LLM" },
               ]} />

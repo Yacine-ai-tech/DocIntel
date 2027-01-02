@@ -10,7 +10,7 @@ import { api, ProcessResponse } from "../lib/api";
    side by side. Two live /process calls, nothing simulated. */
 
 const ROUTE_OPTS = [
-  { value: "vision_premium", label: "Claude Vision (premium)" },
+  { value: "vision_premium", label: "Cloud Vision (premium)" },
   { value: "vision_local", label: "Local vision (qwen2.5-VL)" },
   { value: "ocr_fallback", label: "OCR + LLM cleanup" },
 ];
